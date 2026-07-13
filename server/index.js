@@ -1,0 +1,112 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { generateDecision } from './services/gemini.js';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Secure CORS configuration
+const allowedOrigins = [
+  'http://localhost:3001',
+  'http://localhost:3000',
+  'http://127.0.0.1:3001',
+  'http://127.0.0.1:3000'
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow same-origin or localhost origins
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Blocked by CORS policy (Unauthorized Origin)'));
+    }
+  },
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.json({ limit: '10kb' })); // Mitigate huge payload attacks
+
+// Inject Custom Security Headers (Helmet replacement)
+app.use((req, res, next) => {
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'");
+  next();
+});
+
+// Custom Memory-based API rate limiter (protects proxy from DDoS/exploitation)
+const ipRequestCounts = new Map();
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 45;
+
+const rateLimiter = (req, res, next) => {
+  const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+  const now = Date.now();
+  
+  if (!ipRequestCounts.has(ip)) {
+    ipRequestCounts.set(ip, []);
+  }
+  
+  const timestamps = ipRequestCounts.get(ip).filter(t => now - t < RATE_LIMIT_WINDOW);
+  timestamps.push(now);
+  ipRequestCounts.set(ip, timestamps);
+  
+  if (timestamps.length > MAX_REQUESTS_PER_WINDOW) {
+    return res.status(429).json({ error: "Too many decision requests. Please wait before retrying." });
+  }
+  
+  next();
+};
+
+app.use('/api/', rateLimiter);
+
+// Input validation middleware
+const validateDecisionRequest = (req, res, next) => {
+  const { query, context } = req.body;
+
+  if (typeof query !== 'string') {
+    return res.status(400).json({ error: "Query must be a valid string" });
+  }
+  if (!context || typeof context !== 'object') {
+    return res.status(400).json({ error: "Context object must be provided" });
+  }
+
+  next();
+};
+
+// API Endpoint for Operational Decisions
+app.post('/api/decision', validateDecisionRequest, async (req, res) => {
+  const { query, context } = req.body;
+  
+  try {
+    const decisionResult = await generateDecision(query, context);
+    res.json(decisionResult);
+  } catch (error) {
+    console.error("Express routing error:", error);
+    res.status(500).json({ error: "Internal operational decision failure" });
+  }
+});
+
+// Serve frontend build static files in production
+const distPath = path.join(__dirname, '../dist');
+app.use(express.static(distPath));
+
+// Fallback for SPA routing
+app.get('*', (req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`Vanguard secure operational backend running on port ${PORT}`);
+});
