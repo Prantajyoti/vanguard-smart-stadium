@@ -18,6 +18,7 @@ globalThis.fetch = async (url, options) => {
     tradeOffs: "Mock trade-offs",
     alternativeOption: "Mock alternative option",
     routeSteps: ["Step 1", "Step 2"],
+    routeNodes: ["gate-d", "section-105"],
     personalTimeline: {
       bestArrivalTime: "17:30",
       bestEntryGate: "Gate D",
@@ -40,10 +41,13 @@ globalThis.fetch = async (url, options) => {
   if (promptText.includes('Accessibility Constraints Active: YES')) {
     mockResponse.targetLocationId = "gate-d";
     mockResponse.reasoning = "Elevator/Lift routing active.";
+    mockResponse.routeNodes = ["gate-d", "refill-105", "section-105"];
   } else if (promptText.includes('METRO SIGNAL FAILURE DELAY')) {
     mockResponse.targetLocationId = "transit-shuttle";
+    mockResponse.routeNodes = ["section-105", "transit-shuttle"];
   } else if (promptText.includes('User Query: "I want tacos"')) {
     mockResponse.targetLocationId = "concession-112";
+    mockResponse.routeNodes = ["gate-d", "concession-112", "section-105"];
   }
 
   return {

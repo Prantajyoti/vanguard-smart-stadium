@@ -27,6 +27,20 @@ export const ArenaMap: React.FC = () => {
   const routePathD = useMemo(() => {
     if (!activeDecision) return null;
 
+    // 1. If AI returned a sequence of route nodes, dynamically connect them!
+    if (activeDecision.routeNodes && activeDecision.routeNodes.length >= 2) {
+      const coords = activeDecision.routeNodes
+        .map(id => getLocationById(id))
+        .filter((loc): loc is NonNullable<typeof loc> => !!loc);
+      
+      if (coords.length >= 2) {
+        return coords.reduce((acc, coord, idx) => {
+          return idx === 0 ? `M ${coord.x} ${coord.y}` : `${acc} L ${coord.x} ${coord.y}`;
+        }, "");
+      }
+    }
+
+    // 2. Client-side fallback rule-based mapping (used for degraded mode / offline fallback)
     const startGateNode = activeDecision.targetLocationId === 'security-hub' || activeDecision.targetLocationId === 'transit-metro'
       ? getLocationById('gate-d')
       : (activeDecision.decision.includes('Gate D') ? getLocationById('gate-d') : getLocationById('gate-c'));

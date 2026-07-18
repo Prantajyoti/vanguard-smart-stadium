@@ -48,6 +48,7 @@ export interface AIDecisionResponse {
   tradeOffs: string;
   alternativeOption: string;
   routeSteps: string[];
+  routeNodes: string[];            // Sequence of location IDs representing the calculated path
   personalTimeline: PersonalTimeline;
   activeDesignRules?: string;
   sustainabilityTip: string;       // AI-driven sustainability recommendation

@@ -70,10 +70,12 @@ export const StadiumProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [activeDecision, setActiveDecision] = useState<AIDecisionResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousInteraction, setPreviousInteraction] = useState<string>("");
+  const [activeQuery, setActiveQuery] = useState<string>("Where should I enter and get to my seat?");
 
   // Core function to feed query and current states into the AI Decision Pipeline
   const askAdvisor = async (query: string) => {
     setIsLoading(true);
+    setActiveQuery(query);
     try {
       const decision = await fetchOperationalDecision(query, userProfile, stadiumState, previousInteraction);
       setActiveDecision(decision);
@@ -122,15 +124,9 @@ export const StadiumProvider: React.FC<{ children: ReactNode }> = ({ children })
     });
   };
 
-  // Whenever userProfile or weather changes, re-trigger active decision
+  // Whenever userProfile or weather changes, re-evaluate the active user query with new constraints
   useEffect(() => {
-    if (activeDecision) {
-      // Re-evaluate current decision with new constraints
-      askAdvisor(activeDecision.decision);
-    } else {
-      // Run default arrival recommendations
-      askAdvisor("Where should I enter and get to my seat?");
-    }
+    askAdvisor(activeQuery);
   }, [userProfile.accessibilityRequired, userProfile.language, stadiumState.weather]);
 
   // Update match phases, which triggers proactive Operational Notifications
@@ -239,10 +235,6 @@ export const StadiumProvider: React.FC<{ children: ReactNode }> = ({ children })
     askAdvisor("Where should I enter and get to my seat?");
   };
 
-  // Run initial arrival recommendation when app boots
-  useEffect(() => {
-    askAdvisor("Where should I enter and get to my seat?");
-  }, []);
 
   return (
     <StadiumContext.Provider

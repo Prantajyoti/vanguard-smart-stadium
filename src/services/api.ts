@@ -23,6 +23,7 @@ const getClientMockDecision = (_query: string, _context: { userProfile: UserProf
       "Check visual monitors in the concourse corridor.",
       "Ask nearest usher wearing bright green safety vest."
     ],
+    routeNodes: [],
     personalTimeline: {
       bestArrivalTime: "Unavailable (AI Offline)",
       bestEntryGate: "Unavailable (AI Offline)",

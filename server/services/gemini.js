@@ -112,6 +112,12 @@ PREDICTIVE REASONING MANDATE:
 SUSTAINABILITY REASONING MANDATE:
 - Recommend environmentally beneficial decisions. Suggest refilling bottles, walking instead of shuttles if short distance and clear weather, using low-emission metro lines.
 
+NAVIGATION PATHING MANDATE (routeNodes):
+- Return the "routeNodes" parameter as a sequence array of location ID strings.
+- You MUST choose from this exact list: 'gate-a', 'gate-b', 'gate-c', 'gate-d', 'gate-e', 'section-105', 'section-106', 'concession-112', 'concession-109', 'restroom-level2', 'restroom-304', 'restroom-109', 'security-hub', 'transit-metro', 'transit-shuttle', 'refill-105', 'eco-bin-109'.
+- For entering, connect the chosen gate (e.g. 'gate-d' or 'gate-c') to intermediate target IDs (e.g., 'refill-105' if heat; 'concession-112' if tacos requested) and end at the destination seat section ('section-105').
+- For exit, start at 'section-105' and end at the transit node (e.g., 'transit-shuttle' or 'transit-metro').
+
 Output MUST conform exactly to the specified JSON schema. Do not include markdown formatting or extra text outside the JSON object.
 `;
 
@@ -172,7 +178,11 @@ ${previousInteraction}
                   reasoning: { type: "STRING" },
                   tradeOffs: { type: "STRING" },
                   alternativeOption: { type: "STRING" },
-                  routeSteps: {
+                   routeSteps: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  },
+                  routeNodes: {
                     type: "ARRAY",
                     items: { type: "STRING" }
                   },
@@ -195,7 +205,7 @@ ${previousInteraction}
                 },
                 required: [
                   "decision", "targetLocationId", "estimatedTimeSaved", "confidenceScore", "reasoning", "tradeOffs", 
-                  "alternativeOption", "routeSteps", "personalTimeline", "activeDesignRules", "sustainabilityTip", 
+                  "alternativeOption", "routeSteps", "routeNodes", "personalTimeline", "activeDesignRules", "sustainabilityTip", 
                   "weatherAlertFactor", "predictedCongestionTrend"
                 ]
               }
