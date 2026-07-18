@@ -8,6 +8,9 @@ function App() {
   return (
     <StadiumProvider>
       <div className="app-container">
+        <a href="#main-content" className="skip-to-content">
+          Skip to main content
+        </a>
         
         {/* TOP GLOWING HEADER */}
         <header className="app-header">
@@ -32,7 +35,7 @@ function App() {
         </header>
 
         {/* MAIN BODY DOCK GRID */}
-        <main className="app-main">
+        <main id="main-content" className="app-main">
           {/* LEFT SIDEBAR: Live Stats & Judge Simulation controls */}
           <section>
             <LiveHUD />

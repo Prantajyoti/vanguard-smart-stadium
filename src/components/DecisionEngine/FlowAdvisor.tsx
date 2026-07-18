@@ -55,15 +55,16 @@ export const FlowAdvisor: React.FC = () => {
           </div>
           
           {isLoading && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-primary)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-primary)' }} role="status" aria-live="polite">
               <span style={{ fontSize: '11px', fontFamily: 'var(--font-display)', animation: 'pulse 1.5s infinite' }}>REASONING...</span>
+              <span className="sr-only">AI advisor is reasoning and processing stadium conditions.</span>
               <Activity size={14} style={{ animation: 'spin 2s linear infinite' }} />
             </div>
           )}
         </div>
 
          {activeDecision ? (
-          <div>
+          <div role="status" aria-live="polite">
             {activeDecision.isDegraded && (
               <div style={{
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',

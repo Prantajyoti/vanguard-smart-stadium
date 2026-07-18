@@ -332,3 +332,50 @@ body {
   }
 }
 
+/* Accessibility Bypass Skip Link styling */
+.skip-to-content {
+  position: absolute;
+  top: -120px;
+  left: 20px;
+  background-color: var(--color-accent);
+  color: #030712;
+  padding: 10px 20px;
+  border-radius: var(--border-radius-sm);
+  font-weight: bold;
+  font-size: 13px;
+  z-index: 9999;
+  transition: top 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+}
+
+.skip-to-content:focus {
+  top: 20px;
+  outline: 2px solid white;
+}
+
+/* Custom High-Contrast Focus Rings for OLED dark mode theme */
+*:focus-visible {
+  outline: 2px solid var(--color-accent) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15) !important;
+}
+
+/* Specific focus helper for SVG map nodes */
+.map-focusable-node:focus-visible {
+  outline: 2px dashed var(--color-primary) !important;
+  outline-offset: 4px !important;
+}
+
+/* Screen reader only helper utility class */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+

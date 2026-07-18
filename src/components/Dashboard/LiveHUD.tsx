@@ -69,6 +69,8 @@ export const LiveHUD: React.FC = () => {
                 key={phase}
                 onClick={() => updateMatchPhase(phase)}
                 className="simulator-btn"
+                aria-label={`Simulate match phase: ${phase}`}
+                aria-pressed={stadiumState.matchPhase === phase}
                 style={{
                   backgroundColor: stadiumState.matchPhase === phase ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.05)',
                   border: stadiumState.matchPhase === phase ? '1px solid var(--color-primary)' : '1px solid transparent',
@@ -86,10 +88,12 @@ export const LiveHUD: React.FC = () => {
           
           {/* Accessibility constraint */}
           <div>
-            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.accessLabel}</label>
+            <label id="accessibility-toggle-label" style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.accessLabel}</label>
             <button
               onClick={() => updateUserProfile({ accessibilityRequired: !userProfile.accessibilityRequired })}
               className="simulator-btn"
+              aria-label="Toggle accessibility requirements"
+              aria-pressed={userProfile.accessibilityRequired}
               style={{
                 width: '100%',
                 backgroundColor: userProfile.accessibilityRequired ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
@@ -109,10 +113,11 @@ export const LiveHUD: React.FC = () => {
 
           {/* Language Selection */}
           <div>
-            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.langLabel}</label>
+            <label id="language-select-label" style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.langLabel}</label>
             <select
               value={userProfile.language}
               onChange={(e) => updateUserProfile({ language: e.target.value as UserProfile['language'] })}
+              aria-labelledby="language-select-label"
               style={{
                 width: '100%',
                 padding: '8px',

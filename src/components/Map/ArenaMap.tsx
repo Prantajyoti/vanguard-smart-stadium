@@ -202,8 +202,37 @@ export const ArenaMap: React.FC = () => {
             const isTarget = activeDecision?.targetLocationId === loc.id;
             const isRoute = routeSet.has(loc.id);
 
+            const getAriaLabel = () => {
+              if (loc.type === 'gate') {
+                return `${loc.name}, gate entry portal. Congestion density: ${stadiumState.gateDensities[loc.id] || 30} percent.`;
+              }
+              if (loc.type === 'concession') {
+                return `${loc.name}, concession stand. Queue wait time: ${stadiumState.concessionQueues[loc.id] || 0} minutes.`;
+              }
+              if (loc.type === 'restroom') {
+                return `${loc.name}, restroom. Queue wait time: ${stadiumState.restroomQueues[loc.id] || 0} minutes.`;
+              }
+              if (loc.type === 'seat') {
+                return `${loc.name}, your assigned seat portal.`;
+              }
+              return `${loc.name}.`;
+            };
+
             return (
-              <g key={loc.id}>
+              <g 
+                key={loc.id}
+                tabIndex={0}
+                role="button"
+                aria-label={getAriaLabel()}
+                className="map-focusable-node"
+                style={{ outline: 'none', cursor: 'pointer' }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    // Keyboard activation trigger helper
+                  }
+                }}
+              >
                 {isTarget && (
                   <circle
                     cx={loc.x}
