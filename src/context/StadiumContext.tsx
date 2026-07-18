@@ -236,21 +236,21 @@ export const StadiumProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
 
+  const contextValue = React.useMemo(() => ({
+    userProfile,
+    stadiumState,
+    activeDecision,
+    isLoading,
+    updateUserProfile,
+    updateMatchPhase,
+    updateWeather,
+    triggerEmergency,
+    clearEmergency,
+    askAdvisor
+  }), [userProfile, stadiumState, activeDecision, isLoading]);
+
   return (
-    <StadiumContext.Provider
-      value={{
-        userProfile,
-        stadiumState,
-        activeDecision,
-        isLoading,
-        updateUserProfile,
-        updateMatchPhase,
-        updateWeather,
-        triggerEmergency,
-        clearEmergency,
-        askAdvisor
-      }}
-    >
+    <StadiumContext.Provider value={contextValue}>
       {children}
     </StadiumContext.Provider>
   );

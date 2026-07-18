@@ -1,4 +1,4 @@
-import { spawnSync } from 'child_process';
+import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -18,39 +18,58 @@ const sanitizeQuery = (q) => {
  * 
  * @param {string} query - The search query term.
  * @param {'product'|'style'|'ux'|'color'|'typography'} domain - The target database domain.
- * @returns {Object|null} Parsed JSON search matches, or null if execution failed.
+ * @returns {Promise<Object|null>} Parsed JSON search matches, or null if execution failed.
  */
 const searchUiUxProMax = (query, domain = 'product') => {
-  try {
-    const cleanQuery = sanitizeQuery(query);
-    const scriptPath = process.env.UI_UX_PRO_MAX_SCRIPT_PATH || '';
+  return new Promise((resolve) => {
+    try {
+      const cleanQuery = sanitizeQuery(query);
+      const scriptPath = process.env.UI_UX_PRO_MAX_SCRIPT_PATH || '';
 
-    if (!scriptPath || !fs.existsSync(scriptPath)) {
-      // Graceful warning fallback if script path is not configured or not found
-      return null;
+      if (!scriptPath || !fs.existsSync(scriptPath)) {
+        return resolve(null);
+      }
+
+      const child = spawn('python', [
+        scriptPath,
+        cleanQuery,
+        '--domain',
+        domain,
+        '--json'
+      ]);
+
+      let stdoutData = '';
+      let stderrData = '';
+
+      child.stdout.on('data', (data) => {
+        stdoutData += data.toString('utf8');
+      });
+
+      child.stderr.on('data', (data) => {
+        stderrData += data.toString('utf8');
+      });
+
+      child.on('close', (code) => {
+        if (code !== 0) {
+          return resolve(null);
+        }
+        try {
+          const parsed = JSON.parse(stdoutData.trim());
+          resolve(parsed);
+        } catch (parseError) {
+          resolve(null);
+        }
+      });
+
+      child.on('error', (err) => {
+        console.warn("UI/UX Pro Max search subprocess spawn error:", err.message);
+        resolve(null);
+      });
+    } catch (err) {
+      console.warn("UI/UX Pro Max search execution setup failed:", err.message);
+      resolve(null);
     }
-
-    const child = spawnSync('python', [
-      scriptPath,
-      cleanQuery,
-      '--domain',
-      domain,
-      '--json'
-    ]);
-
-    if (child.error) {
-      console.warn("Subprocess launch error:", child.error.message);
-      return null;
-    }
-
-    const output = child.stdout.toString().trim();
-    if (!output) return null;
-
-    return JSON.parse(output);
-  } catch (err) {
-    console.warn("Error running local UI/UX Pro Max search:", err.message);
-    return null;
-  }
+  });
 };
 
 /**
@@ -73,10 +92,26 @@ export async function generateDecision(query, context) {
   };
   const previousInteraction = context.previousInteraction || 'None';
 
-  // Run local searches against the actual UI/UX Pro Max databases
-  const productDesignMatch = searchUiUxProMax(query, 'product') || searchUiUxProMax('stadium', 'product');
-  const styleDesignMatch = searchUiUxProMax(query, 'style') || searchUiUxProMax('Dark Mode', 'style');
-  const uxDesignMatch = searchUiUxProMax(query, 'ux') || searchUiUxProMax('accessibility', 'ux');
+  // Run local searches concurrently against the UI/UX Pro Max databases (Non-blocking Event Loop)
+  const [
+    productDesignMatchRaw,
+    productDesignFallback,
+    styleDesignMatchRaw,
+    styleDesignFallback,
+    uxDesignMatchRaw,
+    uxDesignFallback
+  ] = await Promise.all([
+    searchUiUxProMax(query, 'product'),
+    searchUiUxProMax('stadium', 'product'),
+    searchUiUxProMax(query, 'style'),
+    searchUiUxProMax('Dark Mode', 'style'),
+    searchUiUxProMax(query, 'ux'),
+    searchUiUxProMax('accessibility', 'ux')
+  ]);
+
+  const productDesignMatch = productDesignMatchRaw || productDesignFallback;
+  const styleDesignMatch = styleDesignMatchRaw || styleDesignFallback;
+  const uxDesignMatch = uxDesignMatchRaw || uxDesignFallback;
 
   // Extract key design pointers
   const recommendedStyle = productDesignMatch?.results?.[0]?.['Primary Style Recommendation'] || 'Glassmorphism + Dark Mode (OLED)';

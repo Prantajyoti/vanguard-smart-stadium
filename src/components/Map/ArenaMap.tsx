@@ -16,6 +16,11 @@ export const ArenaMap: React.FC = () => {
 
   const isEmergency = stadiumState.activeAlerts.some(a => a.type === 'danger');
 
+  // Convert routeNodes sequence into a memoized Set for O(1) loop checks
+  const routeSet = useMemo(() => {
+    return new Set(activeDecision?.routeNodes || []);
+  }, [activeDecision?.routeNodes]);
+
   // Determine gate density colors
   const getDensityColor = (density: number) => {
     if (density >= 75) return 'var(--color-danger)';
@@ -195,6 +200,7 @@ export const ArenaMap: React.FC = () => {
 
             // Highlighting target recommendation node
             const isTarget = activeDecision?.targetLocationId === loc.id;
+            const isRoute = routeSet.has(loc.id);
 
             return (
               <g key={loc.id}>
@@ -215,7 +221,7 @@ export const ArenaMap: React.FC = () => {
                   r={size}
                   fill={color}
                   stroke={strokeColor}
-                  strokeWidth={isTarget ? 2 : 1}
+                  strokeWidth={isTarget ? 2 : (isRoute ? 1 : 1)}
                   style={{ transition: 'var(--transition-smooth)' }}
                 />
                 
@@ -241,25 +247,6 @@ export const ArenaMap: React.FC = () => {
             );
           })}
         </svg>
-
-        {/* SVG Dash Offset Keyframes */}
-        <style>{`
-          @keyframes dash {
-            to {
-              stroke-dashoffset: -1000;
-            }
-          }
-          @keyframes ping {
-            0% {
-              transform: scale(0.8) translate(0px, 0px);
-              opacity: 1;
-            }
-            100% {
-              transform: scale(1.5) translate(0px, 0px);
-              opacity: 0;
-            }
-          }
-        `}</style>
       </div>
 
       {/* SVG Map Legends */}
