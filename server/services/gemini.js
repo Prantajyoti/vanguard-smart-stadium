@@ -1,5 +1,11 @@
 import { spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { getMockDecision } from '../mockData/responses.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Sanitize query to prevent any malformed strings
 const sanitizeQuery = (q) => {
@@ -17,7 +23,12 @@ const sanitizeQuery = (q) => {
 const searchUiUxProMax = (query, domain = 'product') => {
   try {
     const cleanQuery = sanitizeQuery(query);
-    const scriptPath = process.env.UI_UX_PRO_MAX_SCRIPT_PATH || 'C:/Users/Pinak/.gemini/config/skills/ui-ux-pro-max/scripts/search.py';
+    const scriptPath = process.env.UI_UX_PRO_MAX_SCRIPT_PATH || '';
+
+    if (!scriptPath || !fs.existsSync(scriptPath)) {
+      // Graceful warning fallback if script path is not configured or not found
+      return null;
+    }
 
     const child = spawnSync('python', [
       scriptPath,
@@ -83,6 +94,16 @@ export async function generateDecision(query, context) {
     a.message.toLowerCase().includes('metro')
   ) || false;
 
+  // Load single-source-of-truth metadata dynamically
+  const metadataPath = path.join(__dirname, '../stadiumMetadata.json');
+  const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+
+  const gatesDetails = metadata.locations.filter(l => l.type === 'gate').map(l => `- ${l.name} (ID: ${l.id}): ${l.description}`).join('\n');
+  const concessionsDetails = metadata.locations.filter(l => l.type === 'concession').map(l => `- ${l.name} (ID: ${l.id}): ${l.description}`).join('\n');
+  const restroomsDetails = metadata.locations.filter(l => l.type === 'restroom').map(l => `- ${l.name} (ID: ${l.id}): ${l.description}`).join('\n');
+  const sustainabilityDetails = metadata.locations.filter(l => l.type === 'sustainability').map(l => `- ${l.name} (ID: ${l.id}): ${l.description}`).join('\n');
+  const transitDetails = metadata.locations.filter(l => l.type === 'transit').map(l => `- ${l.name} (ID: ${l.id}): ${l.description}`).join('\n');
+
   // Construct system instructions detailing stadium operations and UI/UX Pro Max guidelines
   const systemInstruction = `
 You are the Vanguard FIFA 2026 Smart Stadium Match-Day Operational Decision Engine.
@@ -95,11 +116,16 @@ UI/UX Pro Max Context Guidelines:
 - UX Best Practice: ${uxBestPractice}
 
 Estadio Azteca details:
-- Gates: Gate A (North, heavily congested, staircase-only Level 1 access), Gate B (West, moderate), Gate C (South-West, low density), Gate D (East, elevator lift active to Level 2), Gate E (South, ramp access).
-- Concessions: "Azteca Tacos" (Sec 106 - heavy queue 18m, Sec 112 - 3 active registers, 3m queue), "Stadium Grill" (Sec 109 - hotdogs, 0m queue).
-- Restrooms: Level 2 concourse (crowded, queue 12m), Level 3 Restroom 304 (2m queue, accessible via Staircase S2), Sec 109 East (Fully operational Accessible Restroom), Sec 103 Accessible (Closed for maintenance).
-- Sustainability facilities: Sec 105 Water Refill Station (refill-105), Sec 109 Eco-Recycling Bin (eco-bin-109). Encourage fans to use these.
-- Transit: Metro Line 2 (East Gate) is normally the main rapid transit. However, if there is a Metro delay warning active, route users to the South Gate F Tournament Shuttle Buses (transit-shuttle) instead.
+Gates:
+${gatesDetails}
+Concessions:
+${concessionsDetails}
+Restrooms:
+${restroomsDetails}
+Sustainability facilities:
+${sustainabilityDetails}
+Transit options:
+${transitDetails}
 
 WEATHER FACTOR REASONING MANDATE:
 - Clear: standard paths.

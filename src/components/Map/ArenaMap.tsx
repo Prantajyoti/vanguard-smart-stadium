@@ -76,20 +76,20 @@ export const ArenaMap: React.FC = () => {
     <Card style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: '15px' }}>
       
       {/* Map Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="map-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Layers size={18} style={{ color: 'var(--color-primary)' }} />
           <span style={{ fontSize: '11px', fontFamily: 'var(--font-display)', letterSpacing: '1px', color: 'var(--text-secondary)' }}>LIVE 2D ARENA HEATMAP & PATHING</span>
         </div>
-        <div style={{ display: 'flex', gap: '10px', fontSize: '10px' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-accent)' }} /> Clear</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-warning)' }} /> Moderate</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-danger)' }} /> Congested</span>
+        <div className="map-legend">
+          <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: 'var(--color-accent)' }} /> Clear</span>
+          <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: 'var(--color-warning)' }} /> Moderate</span>
+          <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: 'var(--color-danger)' }} /> Congested</span>
         </div>
       </div>
 
       {/* SVG Arena Container */}
-      <div style={{ position: 'relative', width: '100%', flex: '1', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '320px' }}>
+      <div className="map-svg-container">
         <svg
           viewBox="0 0 400 400"
           aria-label="Estadio Azteca Concourse Floor Plan and Heatmap"
@@ -263,15 +263,7 @@ export const ArenaMap: React.FC = () => {
       </div>
 
       {/* SVG Map Legends */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: '1fr 1fr', 
-        gap: '10px', 
-        borderTop: '1px solid var(--card-border)', 
-        paddingTop: '10px',
-        fontSize: '11px',
-        color: 'var(--text-secondary)'
-      }}>
+      <div className="map-legends-container">
         <div>
           <span style={{ fontWeight: 'bold', display: 'block', color: 'white', marginBottom: '4px' }}>Map Markers</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>

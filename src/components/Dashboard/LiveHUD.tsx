@@ -63,21 +63,16 @@ export const LiveHUD: React.FC = () => {
         {/* Match Phase simulation */}
         <div style={{ marginBottom: '15px' }}>
           <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.phaseLabel}</label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+          <div className="simulator-btn-grid">
             {(['Arrival', 'Pre-match', 'Halftime', 'Post-match'] as const).map(phase => (
               <button
                 key={phase}
                 onClick={() => updateMatchPhase(phase)}
+                className="simulator-btn"
                 style={{
-                  padding: '6px 10px',
-                  borderRadius: 'var(--border-radius-sm)',
                   backgroundColor: stadiumState.matchPhase === phase ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.05)',
                   border: stadiumState.matchPhase === phase ? '1px solid var(--color-primary)' : '1px solid transparent',
-                  color: stadiumState.matchPhase === phase ? 'white' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  fontSize: '11px',
-                  fontWeight: '600',
-                  transition: 'var(--transition-smooth)'
+                  color: stadiumState.matchPhase === phase ? 'white' : 'var(--text-secondary)'
                 }}
               >
                 {phase}
@@ -94,21 +89,17 @@ export const LiveHUD: React.FC = () => {
             <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>{t.accessLabel}</label>
             <button
               onClick={() => updateUserProfile({ accessibilityRequired: !userProfile.accessibilityRequired })}
+              className="simulator-btn"
               style={{
                 width: '100%',
-                padding: '8px',
-                borderRadius: 'var(--border-radius-sm)',
                 backgroundColor: userProfile.accessibilityRequired ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
                 border: userProfile.accessibilityRequired ? '1px solid var(--color-accent)' : '1px solid transparent',
                 color: userProfile.accessibilityRequired ? 'white' : 'var(--text-secondary)',
-                cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
-                fontSize: '12px',
-                fontWeight: '600',
-                transition: 'var(--transition-smooth)'
+                fontSize: '12px'
               }}
             >
               <Accessibility size={16} />

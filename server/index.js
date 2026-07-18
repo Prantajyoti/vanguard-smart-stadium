@@ -7,6 +7,32 @@ import { generateDecision } from './services/gemini.js';
 
 dotenv.config();
 
+// Structured environment-aware lightweight logger
+const logger = {
+  info: (msg, meta = {}) => {
+    if (process.env.NODE_ENV === 'production') {
+      console.log(JSON.stringify({ level: 'info', message: msg, timestamp: new Date().toISOString(), ...meta }));
+    } else {
+      console.log(`[INFO] ${msg}`, Object.keys(meta).length ? meta : '');
+    }
+  },
+  warn: (msg, meta = {}) => {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn(JSON.stringify({ level: 'warn', message: msg, timestamp: new Date().toISOString(), ...meta }));
+    } else {
+      console.warn(`[WARN] ${msg}`, Object.keys(meta).length ? meta : '');
+    }
+  },
+  error: (msg, err = null, meta = {}) => {
+    const errorDetails = err ? { errorName: err.name, errorMessage: err.message, stack: err.stack } : {};
+    if (process.env.NODE_ENV === 'production') {
+      console.error(JSON.stringify({ level: 'error', message: msg, timestamp: new Date().toISOString(), ...errorDetails, ...meta }));
+    } else {
+      console.error(`[ERROR] ${msg}`, err ? err.message : '', Object.keys(meta).length ? meta : '');
+    }
+  }
+};
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -14,12 +40,21 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Secure CORS configuration
-const allowedOrigins = [
+const defaultOrigins = [
   'http://localhost:3001',
   'http://localhost:3000',
   'http://127.0.0.1:3001',
   'http://127.0.0.1:3000'
 ];
+
+const parseAllowedOrigins = () => {
+  const envOrigins = process.env.CORS_ALLOWED_ORIGINS;
+  if (!envOrigins) return defaultOrigins;
+  const parsed = envOrigins.split(',').map(item => item.trim()).filter(Boolean);
+  return [...new Set([...defaultOrigins, ...parsed])];
+};
+
+const allowedOrigins = parseAllowedOrigins();
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -93,7 +128,7 @@ app.post('/api/decision', validateDecisionRequest, async (req, res) => {
     const decisionResult = await generateDecision(query, context);
     res.json(decisionResult);
   } catch (error) {
-    console.error("Express routing error:", error);
+    logger.error("Express routing error in /api/decision", error);
     res.status(500).json({ error: "Internal operational decision failure" });
   }
 });
@@ -108,5 +143,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Vanguard secure operational backend running on port ${PORT}`);
+  logger.info(`Vanguard secure operational backend running on port ${PORT}`);
 });

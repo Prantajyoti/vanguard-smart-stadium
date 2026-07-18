@@ -41,6 +41,67 @@ const getClientMockDecision = (_query: string, _context: { userProfile: UserProf
 };
 
 /**
+ * Dynamic fetch wrapper that applies a network request timeout (AbortController)
+ * and retries transient failures (e.g. 5xx statuses or network drops) up to 2 times
+ * using exponential backoff.
+ */
+async function fetchWithTimeoutAndRetry(
+  url: string,
+  options: RequestInit,
+  timeoutMs = 8000,
+  maxRetries = 2,
+  backoffMs = 500
+): Promise<Response> {
+  let attempt = 0;
+
+  while (true) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(url, {
+        ...options,
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      // Never retry client side validation errors (4xx)
+      if (response.status >= 400 && response.status < 500) {
+        return response; 
+      }
+
+      // Retry server errors (5xx)
+      if (response.status >= 500) {
+        if (attempt < maxRetries) {
+          attempt++;
+          const delay = backoffMs * Math.pow(2, attempt);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+      }
+
+      return response;
+    } catch (error: any) {
+      clearTimeout(timeoutId);
+
+      // Identify network or abort exceptions
+      const isAbort = error.name === 'AbortError';
+      const isTransient = !isAbort;
+
+      if ((isTransient || isAbort) && attempt < maxRetries) {
+        attempt++;
+        const delay = backoffMs * Math.pow(2, attempt);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+
+      throw error;
+    }
+  }
+}
+
+/**
  * Connects the React client state to the Express backend proxy endpoint.
  * Dispatches the fan query, user seat configuration, and stadium telemetry state.
  * Falls back to the client-side degraded engine if the backend is offline.
@@ -60,7 +121,7 @@ export async function fetchOperationalDecision(
   const context = { userProfile, stadiumState, previousInteraction };
 
   try {
-    const response = await fetch('/api/decision', {
+    const response = await fetchWithTimeoutAndRetry('/api/decision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, context })
