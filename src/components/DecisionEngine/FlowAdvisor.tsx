@@ -62,8 +62,30 @@ export const FlowAdvisor: React.FC = () => {
           )}
         </div>
 
-        {activeDecision ? (
+         {activeDecision ? (
           <div>
+            {activeDecision.isDegraded && (
+              <div style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                padding: '12px 15px',
+                borderRadius: 'var(--border-radius-md)',
+                color: '#ef4444',
+                fontSize: '12px',
+                lineHeight: '1.4',
+                marginBottom: '20px',
+                fontWeight: 'bold',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px'
+              }}>
+                <div>⚠️ DEGRADED LOCAL FALLBACK MODE</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 'normal' }}>
+                  Live operational AI calculations are offline because the server lacks a valid GEMINI_API_KEY. Contextual timeline reasoning, congestion warnings, and weather routing are disabled.
+                </div>
+              </div>
+            )}
+
             {/* Primary Decision Banner */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid var(--card-border)', paddingBottom: '20px' }}>
               <div style={{ flex: '1', minWidth: '250px' }}>

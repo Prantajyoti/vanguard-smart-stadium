@@ -69,13 +69,17 @@ export const StadiumProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [stadiumState, setStadiumState] = useState<StadiumState>(initialStadiumState);
   const [activeDecision, setActiveDecision] = useState<AIDecisionResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [previousInteraction, setPreviousInteraction] = useState<string>("");
 
   // Core function to feed query and current states into the AI Decision Pipeline
   const askAdvisor = async (query: string) => {
     setIsLoading(true);
     try {
-      const decision = await fetchOperationalDecision(query, userProfile, stadiumState);
+      const decision = await fetchOperationalDecision(query, userProfile, stadiumState, previousInteraction);
       setActiveDecision(decision);
+      if (decision && !decision.isDegraded) {
+        setPreviousInteraction(`User asked: "${query}" -> AI recommended: "${decision.decision}"`);
+      }
     } catch (error) {
       console.error("Operational pipeline error:", error);
     } finally {

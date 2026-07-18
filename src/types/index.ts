@@ -53,4 +53,5 @@ export interface AIDecisionResponse {
   sustainabilityTip: string;       // AI-driven sustainability recommendation
   weatherAlertFactor: string;      // How weather influenced the path/decision
   predictedCongestionTrend: string; // The forecasted crowd/queue gradients reasoned over
+  isDegraded?: boolean;            // Flag indicating reduced capability mode due to API key absence/failure
 }
